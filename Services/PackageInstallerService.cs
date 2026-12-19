@@ -54,16 +54,22 @@ public static class PackageInstallerService
 
     public static string ResolvePackageRoot(string stagingDirectory)
     {
-        if (File.Exists(Path.Combine(stagingDirectory, "NWS.uproject")))
+        static bool IsGameRoot(string directory)
+        {
+            return File.Exists(Path.Combine(directory, "NWS.exe"))
+                || File.Exists(Path.Combine(directory, "NWS.uproject"));
+        }
+
+        if (IsGameRoot(stagingDirectory))
         {
             return stagingDirectory;
         }
         var children = Directory.GetDirectories(stagingDirectory);
-        if (children.Length == 1 && File.Exists(Path.Combine(children[0], "NWS.uproject")))
+        if (children.Length == 1 && IsGameRoot(children[0]))
         {
             return children[0];
         }
-        throw new InvalidDataException("Архив не похож на сборку NWS: внутри не найден NWS.uproject.");
+        throw new InvalidDataException("Архив не похож на сборку NWS: внутри не найден NWS.exe или NWS.uproject.");
     }
 
     public static void InstallFromPackage(string packageRoot, string targetDirectory)
