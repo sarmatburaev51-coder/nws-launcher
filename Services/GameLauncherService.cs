@@ -9,22 +9,25 @@ public static class GameLauncherService
     {
         try
         {
-            foreach (var process in Process.GetProcessesByName("UnrealEditor"))
+            foreach (var name in new[] { "NWS-Win64-Shipping", "NWS-Win64-Development", "NWS", "UnrealEditor" })
             {
-                try
+                foreach (var process in Process.GetProcessesByName(name))
                 {
-                    if (!process.HasExited
-                        && process.MainWindowTitle.Contains("NWS - Night with Sarmat", StringComparison.OrdinalIgnoreCase))
+                    try
                     {
-                        return true;
+                        if (!process.HasExited
+                            && process.MainWindowTitle.Contains("Night with Sarmat", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
                     }
-                }
-                catch
-                {
-                }
-                finally
-                {
-                    process.Dispose();
+                    catch
+                    {
+                    }
+                    finally
+                    {
+                        process.Dispose();
+                    }
                 }
             }
         }
@@ -36,6 +39,21 @@ public static class GameLauncherService
 
     public static void Launch(string installDir)
     {
+        var gameExe = InstallService.FindGameExecutable(installDir);
+        if (!string.IsNullOrEmpty(gameExe))
+        {
+            var gameStart = new ProcessStartInfo
+            {
+                FileName = gameExe,
+                WorkingDirectory = installDir,
+                UseShellExecute = true
+            };
+            var gameProcess = Process.Start(gameStart);
+            gameProcess?.Dispose();
+            return;
+        }
+
+        // Old source-checkout installs still work if someone has one.
         var launcher = Path.Combine(installDir, "Start_Game.bat");
         if (!File.Exists(launcher))
         {

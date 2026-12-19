@@ -266,7 +266,7 @@
                             </TextBlock>
                             <TextBlock Text="NIGHT WITH SARMAT" FontFamily="Bahnschrift" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{StaticResource TextSecondaryBrush}" Margin="1,0,0,0"/>
-                            <TextBlock Text="ЛАУНЧЕР  /  ВЕРСИЯ 1.1.0" FontFamily="Bahnschrift" FontSize="9.5"
+                            <TextBlock Text="ЛАУНЧЕР  /  ВЕРСИЯ 1.2.0" FontFamily="Bahnschrift" FontSize="9.5"
                                        Foreground="{StaticResource TextMutedBrush}" Margin="1,6,0,0"/>
                         </StackPanel>
 
@@ -510,7 +510,7 @@
                         <TextBlock x:Name="FeedSourceText" FontFamily="Bahnschrift" FontSize="9"
                                    Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Bottom"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="NWSLAUNCHER 1.1.0  ·  ALPHA" FontFamily="Bahnschrift" FontSize="9"
+                        <TextBlock Text="NWSLAUNCHER 1.2.0  ·  ALPHA" FontFamily="Bahnschrift" FontSize="9"
                                    Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right"
                                    VerticalAlignment="Bottom"/>
                     </Grid>

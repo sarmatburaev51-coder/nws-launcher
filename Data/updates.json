@@ -1,8 +1,26 @@
 {
   "feedVersion": 1,
   "product": "NWS — Night with Sarmat",
-  "latest": "5.5.0-alpha",
+  "latest": "5.6.0-alpha",
   "releases": [
+    {
+      "version": "5.6.0-alpha",
+      "date": "19.12.2026",
+      "title": "АВТОНОМНАЯ СБОРКА",
+      "summary": "Полноценный Windows-релиз: NWS.exe, движок и упакованный контент внутри установки.",
+      "channel": "alpha",
+      "downloadUrl": "https://github.com/sarmatburaev51-coder/nws-game/releases/download/v5.6.0-alpha/NWS-Game-5.6.0-alpha.zip",
+      "fileName": "NWS-Game-5.6.0-alpha.zip",
+      "sha256": "A487CFDAC1A181FEBB6353A623C476A3E5903939EF30A2C4F5D2938C18F0E2B9",
+      "sizeBytes": 336006348,
+      "changes": [
+        "Полная автономная Windows-сборка (Shipping): NWS.exe запускается напрямую — без Unreal Engine, Visual Studio и .bat-файлов",
+        "NWS Launcher 1.2.0 запускает установленный NWS.exe и обновляет старые установки до новой автономной сборки",
+        "Движок и упакованный контент входят в установку; время запуска больше не зависит от загрузки редактора",
+        "Исправлена компиляция ночного освещения в Shipping-сборке",
+        "В корне установки добавлен nws-install.json для проверки версии"
+      ]
+    },
     {
       "version": "5.5.0-alpha",
       "date": "19.12.2026",

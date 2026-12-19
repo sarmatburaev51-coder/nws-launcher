@@ -37,9 +37,24 @@ public static class InstallService
 
     public static bool LooksLikeInstall(string? dir)
     {
-        return !string.IsNullOrWhiteSpace(dir)
-            && Directory.Exists(dir)
-            && File.Exists(Path.Combine(dir, "NWS.uproject"));
+        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+        {
+            return false;
+        }
+        return File.Exists(Path.Combine(dir, "NWS.exe"))
+            || File.Exists(Path.Combine(dir, "NWS.uproject"))
+            || File.Exists(Path.Combine(dir, "NWS", "Binaries", "Win64", "NWS-Win64-Shipping.exe"));
+    }
+
+    public static string FindGameExecutable(string dir)
+    {
+        var rootExe = Path.Combine(dir, "NWS.exe");
+        if (File.Exists(rootExe))
+        {
+            return rootExe;
+        }
+        var shippingExe = Path.Combine(dir, "NWS", "Binaries", "Win64", "NWS-Win64-Shipping.exe");
+        return File.Exists(shippingExe) ? shippingExe : "";
     }
 
     public static string DetectInstallDir()
