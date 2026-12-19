@@ -1,8 +1,26 @@
 {
   "feedVersion": 1,
   "product": "NWS — Night with Sarmat",
-  "latest": "5.6.0-alpha",
+  "latest": "5.6.1-alpha",
   "releases": [
+    {
+      "version": "5.6.1-alpha",
+      "date": "19.12.2026",
+      "title": "НОЖ И ВАРЯ",
+      "summary": "Новая модель Вари с ходьбой и настоящий кухонный нож Сармата с анимацией удара.",
+      "channel": "alpha",
+      "downloadUrl": "https://github.com/sarmatburaev51-coder/nws-game/releases/download/v5.6.1-alpha/NWS-Game-5.6.1-alpha.zip",
+      "fileName": "NWS-Game-5.6.1-alpha.zip",
+      "sha256": "373116E31B3991BBE80B862A5C9EC46C65096E45EBCC4E5112C9ADE3D481F6C1",
+      "sizeBytes": 351143208,
+      "changes": [
+        "Варя получила модель teen_girl.fbx, собственный риг и анимации Idle/Walk; теперь она отображается как модель выжившей",
+        "У Сармата настоящий кухонный нож kitchen_knife.fbx вместо прототипного куба",
+        "Добавлена анимация атаки ножом: замах, удар и возврат в стойку; удар транслируется всем игрокам",
+        "Кулдаун атаки ножом увеличен до 0.7 с под длительность замаха",
+        "Собрана новая автономная Windows-сборка 5.6.1-alpha"
+      ]
+    },
     {
       "version": "5.6.0-alpha",
       "date": "19.12.2026",
