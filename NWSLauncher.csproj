@@ -8,8 +8,8 @@
     <RootNamespace>NWSLauncher</RootNamespace>
     <AssemblyName>NWSLauncher</AssemblyName>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
-    <FileVersion>1.2.0.0</FileVersion>
+    <Version>1.3.0</Version>
+    <FileVersion>1.3.0.0</FileVersion>
     <Product>NWS Launcher</Product>
     <Authors>NWS</Authors>
     <NoWarn>$(NoWarn);CS8422</NoWarn>
@@ -19,6 +19,9 @@
     <Resource Include="Assets\hero.png" />
     <Resource Include="Assets\AppIcon.ico" />
     <Content Include="Data\updates.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\promo_codes.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

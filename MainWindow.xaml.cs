@@ -14,6 +14,7 @@ public partial class MainWindow : Window
 {
     private readonly LauncherOptions _options;
     private readonly StateStore _stateStore;
+    private readonly PromoService _promoService;
     private readonly DispatcherTimer _gameTimer;
     private readonly LauncherState _state;
 
@@ -21,6 +22,8 @@ public partial class MainWindow : Window
     private string _installedVersion = "";
     private readonly string _feedPath;
     private UpdateFeed? _feed;
+    private PromoCatalog _promoCatalog = new();
+    private PromoWallet _promoWallet = new();
     private string? _lastFeedError;
 
     private bool _isCheckingUpdates;
@@ -42,6 +45,9 @@ public partial class MainWindow : Window
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NWSLauncher");
         _stateStore = new StateStore(stateDirectory);
         _state = _stateStore.Load();
+        _promoService = new PromoService(stateDirectory);
+        _promoCatalog = _promoService.LoadCachedCatalog();
+        _promoWallet = _promoService.LoadWallet();
 
         _feedPath = options.Feed ?? UpdateService.DefaultFeedUrl;
 
@@ -99,6 +105,8 @@ public partial class MainWindow : Window
             var remembered = _state.LastUpdateCheck.Value.ToLocalTime().ToString("dd.MM в HH:mm");
             SetUpdateStatus("НАЖМИТЕ «ПРОВЕРИТЬ НАЛИЧИЕ ОБНОВЛЕНИЙ»\nПРОШЛАЯ ПРОВЕРКА: " + remembered, "TextSecondaryBrush");
         }
+        await RefreshPromoCatalogAsync();
+        RefreshPromoUi();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -769,10 +777,149 @@ public partial class MainWindow : Window
         ShowPage(false);
     }
 
+    private void NavPromo_Checked(object sender, RoutedEventArgs e)
+    {
+        if (PromoPage == null) return;
+        ShowPromoPage();
+    }
+
     private void ShowPage(bool home)
     {
         HomePage.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         UpdatesPage.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+        if (PromoPage != null)
+        {
+            PromoPage.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ShowPromoPage()
+    {
+        HomePage.Visibility = Visibility.Collapsed;
+        UpdatesPage.Visibility = Visibility.Collapsed;
+        PromoPage.Visibility = Visibility.Visible;
+        _promoWallet = _promoService.LoadWallet();
+        RefreshPromoUi();
+    }
+
+    private async Task RefreshPromoCatalogAsync()
+    {
+        try
+        {
+            var (catalog, fromNetwork) = await _promoService.RefreshCatalogAsync();
+            if (catalog.Codes.Count > 0)
+            {
+                _promoCatalog = catalog;
+            }
+            if (!fromNetwork)
+            {
+                _promoCatalog = _promoService.LoadCachedCatalog();
+            }
+        }
+        catch
+        {
+            _promoCatalog = _promoService.LoadCachedCatalog();
+        }
+    }
+
+    private void RefreshPromoUi()
+    {
+        if (PromoSummaryText == null || PromoHistoryList == null)
+        {
+            return;
+        }
+        _promoWallet ??= new PromoWallet();
+        _promoWallet.Redeemed ??= new List<PromoRedemption>();
+        PromoSummaryText.Text = $"АКТИВИРОВАНО: {_promoWallet.Redeemed.Count}  ·  БАЛЛОВ: {_promoWallet.Points}";
+        PromoHistoryList.Children.Clear();
+        if (_promoWallet.Redeemed.Count == 0)
+        {
+            PromoHistoryList.Children.Add(new TextBlock
+            {
+                Text = "Пока ни один промокод не активирован. Введите код выше.",
+                Foreground = Res("TextMutedBrush"),
+                FontSize = 12,
+                Margin = new Thickness(0, 4, 0, 0)
+            });
+            return;
+        }
+
+        foreach (var item in _promoWallet.Redeemed.OrderByDescending(r => r.RedeemedAt))
+        {
+            var row = new Border
+            {
+                CornerRadius = new CornerRadius(10),
+                Background = new SolidColorBrush(Color.FromRgb(9, 12, 32)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(35, 45, 89)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(14, 10, 14, 10),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            var panel = new StackPanel();
+            var titleRow = new Grid();
+            titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var title = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(item.Title) ? item.Code : item.Title,
+                Foreground = Res("TextMainBrush"),
+                FontFamily = new FontFamily("Bahnschrift"),
+                FontWeight = FontWeights.Bold,
+                FontSize = 13
+            };
+            var points = new TextBlock
+            {
+                Text = "+" + item.Points + " БАЛЛОВ",
+                Foreground = Res("NeonGreenBrush"),
+                FontFamily = new FontFamily("Bahnschrift"),
+                FontWeight = FontWeights.Bold,
+                FontSize = 11.5,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            Grid.SetColumn(points, 1);
+            titleRow.Children.Add(title);
+            titleRow.Children.Add(points);
+            panel.Children.Add(titleRow);
+            panel.Children.Add(new TextBlock
+            {
+                Text = item.Code + "  ·  " + item.RedeemedAt.ToLocalTime().ToString("dd.MM.yyyy в HH:mm"),
+                Foreground = Res("TextMutedBrush"),
+                FontSize = 10.5,
+                Margin = new Thickness(0, 4, 0, 0)
+            });
+            row.Child = panel;
+            PromoHistoryList.Children.Add(row);
+        }
+    }
+
+    private void RedeemPromoButton_Click(object sender, RoutedEventArgs e)
+    {
+        RedeemPromoCode();
+    }
+
+    private void PromoCodeBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            RedeemPromoCode();
+            e.Handled = true;
+        }
+    }
+
+    private void RedeemPromoCode()
+    {
+        var input = PromoCodeBox.Text ?? "";
+        _promoWallet = _promoService.LoadWallet();
+        var catalog = _promoCatalog.Codes.Count > 0 ? _promoCatalog : _promoService.LoadCachedCatalog();
+        var result = _promoService.Redeem(catalog, input);
+        PromoStatusText.Text = result.Message;
+        PromoStatusText.Foreground = Res(result.Success ? "NeonGreenBrush" : "NeonRedBrush");
+        if (result.Success)
+        {
+            PromoCodeBox.Text = "";
+            _promoWallet = _promoService.LoadWallet();
+        }
+        RefreshPromoUi();
     }
 
     private void ChooseFolderButton_Click(object sender, RoutedEventArgs e)

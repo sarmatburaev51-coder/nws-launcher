@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "codes": [
+    {
+      "code": "NWS2026",
+      "title": "Первый сон",
+      "description": "Стартовый промокод NWS: +100 промо-баллов.",
+      "points": 100,
+      "active": true,
+      "startsAt": null,
+      "expiresAt": null
+    },
+    {
+      "code": "DREAMS",
+      "title": "Сновидец",
+      "description": "Бонус за интерес к истории NWS: +50 промо-баллов.",
+      "points": 50,
+      "active": true,
+      "startsAt": null,
+      "expiresAt": null
+    },
+    {
+      "code": "WONDERFULL",
+      "title": "WONDERFULL",
+      "description": "Секретный промокод-пасхалка. Ничего не даёт.",
+      "points": 0,
+      "active": true,
+      "startsAt": null,
+      "expiresAt": null,
+      "successMessage": "успешно выдано!"
+    }
+  ]
+}
